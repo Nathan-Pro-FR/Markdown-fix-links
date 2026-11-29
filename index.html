@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Markdown Fixer</title>
+
+<style>
+:root {
+    --bg: #0b0e14;
+    --panel: #151a24;
+    --panel2: #1c2330;
+    --text: #e8edf5;
+    --muted: #9aa6ba;
+    --accent: #7289da;
+    --border: #2a3344;
+    --success: #55d69e;
+    --danger: #ff6b81;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 28px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #171d2b, #10131b);
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 22px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+button {
+    border: 0;
+    padding: 11px 15px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .15s;
+}
+
+button:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+button.secondary {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+}
+
+button.danger {
+    background: #42232c;
+    color: #ff9aab;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h2 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.panel-body {
+    padding: 12px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 380px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    background: #0f131c;
+    color: var(--text);
+    padding: 14px;
+    border-radius: 9px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--accent);
+}
+
+.preview {
+    min-height: 380px;
+    padding: 15px;
+    background: #0f131c;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.preview a {
+    color: #00a8fc;
+    text-decoration: none;
+}
+
+.preview a:hover {
+    text-decoration: underline;
+}
+
+.preview h1, .preview h2, .preview h3 {
+    margin: 12px 0;
+}
+
+.preview blockquote {
+    margin: 5px 0;
+    border-left: 4px solid #4e596c;
+    padding-left: 12px;
+    color: #aab4c5;
+}
+
+.preview code {
+    background: #202633;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.preview hr {
+    border: 0;
+    border-top: 1px solid #384152;
+}
+
+.options {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 17px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.status {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 20px;
+}
+
+.status.success {
+    color: var(--success);
+}
+
+.status.error {
+    color: var(--danger);
+}
+
+footer {
+    color: var(--muted);
+    text-align: center;
+    padding: 22px;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    textarea, .preview {
+        min-height: 270px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    .container {
+        padding: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛠️ Discord Markdown Fixer</h1>
+    <p>Nettoie, corrige et prévisualise ton Markdown</p>
+</header>
+
+<div class="container">
+
+    <div class="toolbar">
+        <button onclick="correctMarkdown()">✨ Corriger</button>
+        <button onclick="copyOutput()">📋 Copier</button>
+        <button onclick="downloadOutput()">⬇️ Télécharger .md</button>
+        <button class="secondary" onclick="clearAll()">🗑️ Effacer</button>
+    </div>
+
+    <div class="options">
+        <label>
+            <input type="checkbox" id="removeDuplicates">
+            Supprimer les doublons
+        </label>
+
+        <label>
+            <input type="checkbox" id="autoPreview" checked>
+            Aperçu automatique
+        </label>
+    </div>
+
+    <div class="workspace">
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📝 Texte original</h2>
+            </div>
+            <div class="panel-body">
+                <textarea id="input" placeholder="Colle ton texte ou Markdown ici..."></textarea>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>✨ Résultat</h2>
+            </div>
+            <div class="panel-body">
+                <textarea id="output" readonly placeholder="Le Markdown corrigé apparaîtra ici..."></textarea>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+        <div class="panel-header">
+            <h2>👁️ Aperçu</h2>
+        </div>
+        <div class="panel-body">
+            <div class="preview" id="preview">
+                <span style="color:#727d90">Le rendu apparaîtra ici...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<footer>
+    Discord Markdown Fixer • HTML / CSS / JavaScript • Offline
+</footer>
+
+<script>
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+const preview = document.getElementById("preview");
+const statusBox = document.getElementById("status");
+
+// Domaines adultes bloqués par ce correcteur
+const blockedDomains = [];
+
+function isBlockedUrl(url) {
+    try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.toLowerCase();
+        return blockedDomains.some(domain => host.includes(domain));
+    } catch {
+        return false;
+    }
+}
+
+function correctMarkdown() {
+    const raw = input.value;
+
+    if (!raw.trim()) {
+        setStatus("⚠️ Aucun contenu à corriger.", "error");
+        return;
+    }
+
+    const lines = raw.split(/\r?\n/);
+    const corrected = [];
+    const seen = new Set();
+
+    for (let originalLine of lines) {
+        let line = originalLine.trim();
+
+        if (!line) {
+            corrected.push("");
+            continue;
+        }
+
+        // Détecter un lien Markdown existant
+        const markdownMatch = line.match(
+            /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/
+        );
+
+        if (markdownMatch) {
+            let text = markdownMatch[1];
+            let url = markdownMatch[2];
+
+            if (isBlockedUrl(url)) {
+                corrected.push("[Lien masqué]");
+                continue;
+            }
+
+            line = `[${text}](${url})`;
+        }
+
+        // URL simple -> Markdown
+        else if (/^https?:\/\/\S+$/i.test(line)) {
+            const url = line.replace(/[.,!?]+$/, "");
+
+            if (isBlockedUrl(url)) {
+                corrected.push("[Lien masqué]");
+                continue;
+            }
+
+            try {
+                const hostname = new URL(url).hostname.replace(/^www\./, "");
+                line = `[${hostname}](${url})`;
+            } catch {}
+        }
+
+        // Bloquer toute ligne contenant un lien adulte
+        if (/https?:\/\/\S+/i.test(line)) {
+            const urls = line.match(/https?:\/\/\S+/gi) || [];
+
+            if (urls.some(url => isBlockedUrl(url))) {
+                corrected.push("[Lien masqué]");
+                continue;
+            }
+        }
+
+        // Option de suppression des doublons
+        if (document.getElementById("removeDuplicates").checked) {
+            const normalized = line.toLowerCase();
+
+            if (seen.has(normalized)) continue;
+            seen.add(normalized);
+        }
+
+        corrected.push(line);
+    }
+
+    output.value = corrected.join("\n");
+    renderPreview(output.value);
+    setStatus("✅ Correction terminée ! Le contenu non concerné a été conservé.", "success");
+}
+
+function renderPreview(markdown) {
+    // Nettoyage HTML pour éviter les injections
+    let html = escapeHtml(markdown);
+
+    // Titres
+    html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+    html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+    html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+
+    // Gras et italique
+    html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
+    html = html.replace(/__(.*?)__/g, "<strong>$1</strong>");
+    html = html.replace(/_(.*?)_/g, "<em>$1</em>");
+
+    // Code
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    // Citations
+    html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
+
+    // Séparateurs
+    html = html.replace(/^---$/gm, "<hr>");
+
+    // Liens Markdown
+    html = html.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+        function(_, text, url) {
+            if (isBlockedUrl(url)) return "[Lien masqué]";
+            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+        }
+    );
+
+    // URLs simples
+    html = html.replace(
+        /(?<!\()(?<!href=")(https?:\/\/[^\s<]+)/g,
+        function(url) {
+            const clean = url.replace(/[.,!?]+$/, "");
+            if (isBlockedUrl(clean)) return "[Lien masqué]";
+            return `<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>`;
+        }
+    );
+
+    // Listes
+    html = html.replace(/^[•\-] (.+)$/gm, "• $1");
+
+    preview.innerHTML = html;
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+async function copyOutput() {
+    if (!output.value) {
+        setStatus("⚠️ Rien à copier.", "error");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(output.value);
+        setStatus("📋 Markdown copié dans le presse-papiers !", "success");
+    } catch {
+        output.select();
+        document.execCommand("copy");
+        setStatus("📋 Copié !", "success");
+    }
+}
+
+function downloadOutput() {
+    if (!output.value) {
+        setStatus("⚠️ Aucun résultat à télécharger.", "error");
+        return;
+    }
+
+    const blob = new Blob([output.value], {
+        type: "text/markdown;charset=utf-8"
+    });
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "discord-markdown.md";
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+    setStatus("⬇️ Fichier Markdown téléchargé.", "success");
+}
+
+function clearAll() {
+    input.value = "";
+    output.value = "";
+    preview.innerHTML = '<span style="color:#727d90">Le rendu apparaîtra ici...</span>';
+    setStatus("");
+}
+
+function setStatus(message, type = "") {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
+
+// Aperçu automatique
+input.addEventListener("input", () => {
+    if (document.getElementById("autoPreview").checked) {
+        renderPreview(input.value);
+    }
+});
+</script>
+
+</body>
+</html>

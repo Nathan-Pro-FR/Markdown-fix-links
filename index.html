@@ -1,520 +1,251 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
 <title>Discord Markdown Fixer</title>
-
 <style>
 :root {
-    --bg: #0b0e14;
-    --panel: #151a24;
-    --panel2: #1c2330;
-    --text: #e8edf5;
-    --muted: #9aa6ba;
-    --accent: #7289da;
-    --border: #2a3344;
-    --success: #55d69e;
-    --danger: #ff6b81;
+  --bg: #0b0e14;
+  --panel: #151a24;
+  --panel2: #1c2331;
+  --text: #e8edf7;
+  --muted: #9aa7bd;
+  --accent: #8b7bff;
+  --border: #2a3447;
+  --success: #48d597;
+  --danger: #ff6b81;
+  --blue: #66b9ff;
 }
-
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, system-ui, sans-serif;
-    min-height: 100vh;
+  margin: 0; min-height: 100vh; color: var(--text);
+  background: radial-gradient(ellipse at 10% 0%, #172443 0%, transparent 42%), var(--bg);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-
-header {
-    padding: 28px 20px;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(135deg, #171d2b, #10131b);
-}
-
-header h1 {
-    margin: 0 0 8px;
-    font-size: 25px;
-}
-
-header p {
-    color: var(--muted);
-    margin: 0;
-    font-size: 14px;
-}
-
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 22px;
-}
-
-.toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-}
-
-button {
-    border: 0;
-    padding: 11px 15px;
-    border-radius: 9px;
-    background: var(--accent);
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-    transition: .15s;
-}
-
-button:hover {
-    filter: brightness(1.12);
-    transform: translateY(-1px);
-}
-
-button.secondary {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-}
-
-button.danger {
-    background: #42232c;
-    color: #ff9aab;
-}
-
-.workspace {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    overflow: hidden;
-}
-
-.panel-header {
-    padding: 13px 15px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.panel-header h2 {
-    font-size: 14px;
-    margin: 0;
-}
-
-.panel-body {
-    padding: 12px;
-}
-
-textarea {
-    width: 100%;
-    min-height: 380px;
-    resize: vertical;
-    border: 1px solid var(--border);
-    background: #0f131c;
-    color: var(--text);
-    padding: 14px;
-    border-radius: 9px;
-    font-family: Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.65;
-    outline: none;
-}
-
-textarea:focus {
-    border-color: var(--accent);
-}
-
-.preview {
-    min-height: 380px;
-    padding: 15px;
-    background: #0f131c;
-    border-radius: 9px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    font-size: 14px;
-    line-height: 1.65;
-}
-
-.preview a {
-    color: #00a8fc;
-    text-decoration: none;
-}
-
-.preview a:hover {
-    text-decoration: underline;
-}
-
-.preview h1, .preview h2, .preview h3 {
-    margin: 12px 0;
-}
-
-.preview blockquote {
-    margin: 5px 0;
-    border-left: 4px solid #4e596c;
-    padding-left: 12px;
-    color: #aab4c5;
-}
-
-.preview code {
-    background: #202633;
-    padding: 2px 5px;
-    border-radius: 4px;
-}
-
-.preview hr {
-    border: 0;
-    border-top: 1px solid #384152;
-}
-
-.options {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin: 17px 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.options label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-}
-
-.status {
-    margin-top: 14px;
-    font-size: 13px;
-    color: var(--muted);
-    min-height: 20px;
-}
-
-.status.success {
-    color: var(--success);
-}
-
-.status.error {
-    color: var(--danger);
-}
-
-footer {
-    color: var(--muted);
-    text-align: center;
-    padding: 22px;
-    font-size: 12px;
-}
-
-@media (max-width: 760px) {
-    .workspace {
-        grid-template-columns: 1fr;
-    }
-
-    textarea, .preview {
-        min-height: 270px;
-    }
-
-    header h1 {
-        font-size: 21px;
-    }
-
-    .container {
-        padding: 14px;
-    }
-}
+header { text-align: center; padding: 30px 16px 18px; }
+.brand { display:inline-flex; align-items:center; gap:10px; font-size: clamp(1.35rem, 4vw, 2rem); font-weight:800; letter-spacing:-.04em; }
+.logo { width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#62baff,#9276ff);box-shadow:0 6px 24px #7869ff40;font-size:23px; }
+header p { color:var(--muted); margin:9px auto 0; max-width:650px; }
+main { max-width:1180px; margin:auto; padding:14px 18px 34px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:15px; }
+.options { display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:.9rem; }
+.options label { display:flex; align-items:center; gap:7px; cursor:pointer; }
+input[type="checkbox"] { accent-color:var(--accent); width:16px;height:16px; }
+.buttons { display:flex; gap:8px; flex-wrap:wrap; }
+button { color:var(--text); background:var(--panel2); border:1px solid var(--border); padding:10px 14px; border-radius:11px; font-weight:650; cursor:pointer; transition:.18s ease; }
+button:hover { transform:translateY(-1px); border-color:var(--accent); background:#263249; }
+button.primary { border:0; background:linear-gradient(120deg,#5aaeff,#8b7bff); color:#fff; }
+button.primary:hover { filter:brightness(1.1); box-shadow:0 5px 20px #6b81ff30; }
+button:active { transform:translateY(0); }
+.workspace { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.panel { background:linear-gradient(180deg,#151b28,#121721); border:1px solid var(--border); border-radius:16px; overflow:hidden; min-width:0; box-shadow:0 10px 30px #00000012; }
+.panel-head { display:flex; justify-content:space-between; align-items:center; padding:13px 15px; background:#ffffff04; border-bottom:1px solid var(--border); gap:8px; }
+.panel-head h2 { font-size:.95rem; margin:0; }
+.panel-head span { font-size:.75rem; color:var(--muted); }
+textarea { width:100%; min-height:290px; resize:vertical; display:block; padding:15px; border:0; outline:0; background:transparent; color:var(--text); font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; }
+textarea::placeholder { color:#6f7d95; }
+#previewPanel { margin-top:14px; }
+.preview { min-height:100px; padding:18px; overflow-wrap:anywhere; line-height:1.6; }
+.preview h1,.preview h2,.preview h3,.preview h4,.preview h5,.preview h6 { line-height:1.25; margin:1em 0 .5em; }
+.preview h1 { font-size:1.6em; } .preview h2 { font-size:1.35em; } .preview h3 { font-size:1.15em; }
+.preview p { margin:.5em 0; } .preview a { color:#79bdff; text-decoration:underline; }
+.preview code { background:#242c3b; padding:2px 5px; border-radius:5px; font-family:monospace; }
+.preview pre { background:#0b0e14; border:1px solid var(--border); border-radius:9px; padding:12px; overflow:auto; }
+.preview pre code { padding:0; background:none; } .preview blockquote { margin:10px 0; padding:5px 12px; border-left:3px solid var(--accent); color:#b9c4d6; background:#ffffff04; }
+.preview hr { border:0; border-top:1px solid var(--border); margin:18px 0; }
+.preview ul,.preview ol { padding-left:25px; margin:.5em 0; } .preview li { margin:3px 0; }
+.status { min-height:24px; padding:10px 2px 0; color:var(--muted); font-size:.85rem; }
+.status.success { color:var(--success); } .status.error { color:var(--danger); }
+footer { color:#748197; text-align:center; font-size:.78rem; padding:18px; }
+@media (max-width:760px) { .workspace { grid-template-columns:1fr; } textarea { min-height:220px; } header { padding-top:24px; } .toolbar { align-items:flex-start; } }
 </style>
 </head>
-
 <body>
-
 <header>
-    <h1>🛠️ Discord Markdown Fixer</h1>
-    <p>Nettoie, corrige et prévisualise ton Markdown</p>
+  <div class="brand"><div class="logo">✦</div> Discord Markdown Fixer</div>
+  <p>Corrige, nettoie et prévisualise ton Markdown Discord en quelques secondes.</p>
 </header>
-
-<div class="container">
-
-    <div class="toolbar">
-        <button onclick="correctMarkdown()">✨ Corriger</button>
-        <button onclick="copyOutput()">📋 Copier</button>
-        <button onclick="downloadOutput()">⬇️ Télécharger .md</button>
-        <button class="secondary" onclick="clearAll()">🗑️ Effacer</button>
-    </div>
-
+<main>
+  <div class="toolbar">
     <div class="options">
-        <label>
-            <input type="checkbox" id="removeDuplicates">
-            Supprimer les doublons
-        </label>
-
-        <label>
-            <input type="checkbox" id="autoPreview" checked>
-            Aperçu automatique
-        </label>
+      <label><input id="dedupe" type="checkbox"> Supprimer les lignes en double</label>
+      <label><input id="autoPreview" type="checkbox" checked> Aperçu automatique</label>
     </div>
-
-    <div class="workspace">
-
-        <div class="panel">
-            <div class="panel-header">
-                <h2>📝 Texte original</h2>
-            </div>
-            <div class="panel-body">
-                <textarea id="input" placeholder="Colle ton texte ou Markdown ici..."></textarea>
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-header">
-                <h2>✨ Résultat</h2>
-            </div>
-            <div class="panel-body">
-                <textarea id="output" readonly placeholder="Le Markdown corrigé apparaîtra ici..."></textarea>
-            </div>
-        </div>
-
+    <div class="buttons">
+      <button class="primary" id="fixBtn">✨ Corriger</button>
+      <button id="copyBtn">📋 Copier</button>
+      <button id="downloadBtn">⬇️ Télécharger</button>
+      <button id="clearBtn">🗑️ Effacer</button>
     </div>
-
-    <div class="panel" style="margin-top:16px">
-        <div class="panel-header">
-            <h2>👁️ Aperçu</h2>
-        </div>
-        <div class="panel-body">
-            <div class="preview" id="preview">
-                <span style="color:#727d90">Le rendu apparaîtra ici...</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="status" id="status"></div>
-
-</div>
-
-<footer>
-    Discord Markdown Fixer • HTML / CSS / JavaScript • Offline
-</footer>
-
+  </div>
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-head"><h2>Texte original</h2><span>Entrée Markdown</span></div>
+      <textarea id="input" spellcheck="false" placeholder="Colle ton texte ou ton Markdown ici…&#10;&#10;Exemple : [https://example.com](Example.com)"></textarea>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Résultat</h2><span>Markdown corrigé</span></div>
+      <textarea id="output" spellcheck="false" placeholder="Le résultat corrigé apparaîtra ici…"></textarea>
+    </section>
+  </div>
+  <section class="panel" id="previewPanel">
+    <div class="panel-head"><h2>👀 Aperçu</h2><span>Rendu sécurisé</span></div>
+    <div id="preview" class="preview"><span style="color:var(--muted)">L'aperçu s'affichera ici…</span></div>
+  </section>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+</main>
+<footer>Discord Markdown Fixer · Traitement local dans ton navigateur · Hors ligne</footer>
 <script>
-const input = document.getElementById("input");
-const output = document.getElementById("output");
-const preview = document.getElementById("preview");
-const statusBox = document.getElementById("status");
+'use strict';
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+const preview = document.getElementById('preview');
+const autoPreview = document.getElementById('autoPreview');
+const dedupe = document.getElementById('dedupe');
+const statusEl = document.getElementById('status');
 
-// Domaines adultes bloqués par ce correcteur
-const blockedDomains = [];
-
-function isBlockedUrl(url) {
-    try {
-        const parsed = new URL(url);
-        const host = parsed.hostname.toLowerCase();
-        return blockedDomains.some(domain => host.includes(domain));
-    } catch {
-        return false;
-    }
+function setStatus(message, type='') {
+  statusEl.textContent = message;
+  statusEl.className = 'status' + (type ? ' ' + type : '');
 }
 
-function correctMarkdown() {
-    const raw = input.value;
-
-    if (!raw.trim()) {
-        setStatus("⚠️ Aucun contenu à corriger.", "error");
-        return;
-    }
-
-    const lines = raw.split(/\r?\n/);
-    const corrected = [];
-    const seen = new Set();
-
-    for (let originalLine of lines) {
-        let line = originalLine.trim();
-
-        if (!line) {
-            corrected.push("");
-            continue;
-        }
-
-        // Détecter un lien Markdown existant
-        const markdownMatch = line.match(
-            /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/
-        );
-
-        if (markdownMatch) {
-            let text = markdownMatch[1];
-            let url = markdownMatch[2];
-
-            if (isBlockedUrl(url)) {
-                corrected.push("[Lien masqué]");
-                continue;
-            }
-
-            line = `[${text}](${url})`;
-        }
-
-        // URL simple -> Markdown
-        else if (/^https?:\/\/\S+$/i.test(line)) {
-            const url = line.replace(/[.,!?]+$/, "");
-
-            if (isBlockedUrl(url)) {
-                corrected.push("[Lien masqué]");
-                continue;
-            }
-
-            try {
-                const hostname = new URL(url).hostname.replace(/^www\./, "");
-                line = `[${hostname}](${url})`;
-            } catch {}
-        }
-
-        // Bloquer toute ligne contenant un lien adulte
-        if (/https?:\/\/\S+/i.test(line)) {
-            const urls = line.match(/https?:\/\/\S+/gi) || [];
-
-            if (urls.some(url => isBlockedUrl(url))) {
-                corrected.push("[Lien masqué]");
-                continue;
-            }
-        }
-
-        // Option de suppression des doublons
-        if (document.getElementById("removeDuplicates").checked) {
-            const normalized = line.toLowerCase();
-
-            if (seen.has(normalized)) continue;
-            seen.add(normalized);
-        }
-
-        corrected.push(line);
-    }
-
-    output.value = corrected.join("\n");
-    renderPreview(output.value);
-    setStatus("✅ Correction terminée ! Le contenu non concerné a été conservé.", "success");
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-
-function renderPreview(markdown) {
-    // Nettoyage HTML pour éviter les injections
-    let html = escapeHtml(markdown);
-
-    // Titres
-    html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
-    html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
-    html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
-
-    // Gras et italique
-    html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
-    html = html.replace(/__(.*?)__/g, "<strong>$1</strong>");
-    html = html.replace(/_(.*?)_/g, "<em>$1</em>");
-
-    // Code
-    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-    // Citations
-    html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
-
-    // Séparateurs
-    html = html.replace(/^---$/gm, "<hr>");
-
-    // Liens Markdown
-    html = html.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-        function(_, text, url) {
-            if (isBlockedUrl(url)) return "[Lien masqué]";
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-        }
-    );
-
-    // URLs simples
-    html = html.replace(
-        /(?<!\()(?<!href=")(https?:\/\/[^\s<]+)/g,
-        function(url) {
-            const clean = url.replace(/[.,!?]+$/, "");
-            if (isBlockedUrl(clean)) return "[Lien masqué]";
-            return `<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>`;
-        }
-    );
-
-    // Listes
-    html = html.replace(/^[•\-] (.+)$/gm, "• $1");
-
-    preview.innerHTML = html;
+function isUrlLike(value) {
+  const s = value.trim();
+  return /^(https?:\/\/|www\.)\S+$/i.test(s) || /^[\w.-]+\.[a-z]{2,}(?:[/:?#][^\s]*)?$/i.test(s);
 }
-
-function escapeHtml(text) {
-    return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+function normalizeUrl(url) {
+  let value = url.trim();
+  if (/^www\./i.test(value) || /^[\w.-]+\.[a-z]{2,}(?:[/:?#][^\s]*)?$/i.test(value)) value = 'https://' + value;
+  return value;
 }
-
-async function copyOutput() {
-    if (!output.value) {
-        setStatus("⚠️ Rien à copier.", "error");
-        return;
+// Finds bracket/parenthesis Markdown links anywhere in a text while avoiding nested bracket syntax.
+function fixInvertedLinks(text) {
+  return text.replace(/\[([^\[\]]+)\]\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, (whole, label, destination) => {
+    const left = label.trim(), right = destination.trim();
+    // Invert only when the label looks like a URL and the destination is plain display text.
+    if (isUrlLike(left) && !isUrlLike(right)) {
+      return '[' + right + '](' + normalizeUrl(left) + ')';
     }
-
-    try {
-        await navigator.clipboard.writeText(output.value);
-        setStatus("📋 Markdown copié dans le presse-papiers !", "success");
-    } catch {
-        output.select();
-        document.execCommand("copy");
-        setStatus("📋 Copié !", "success");
-    }
+    return whole;
+  });
 }
-
-function downloadOutput() {
-    if (!output.value) {
-        setStatus("⚠️ Aucun résultat à télécharger.", "error");
-        return;
-    }
-
-    const blob = new Blob([output.value], {
-        type: "text/markdown;charset=utf-8"
+// Convert bare URLs, excluding URLs already inside Markdown links, inline code, or fenced code.
+function convertPlainUrls(text) {
+  const lines = text.split('\n');
+  let inFence = false;
+  return lines.map(line => {
+    if (/^\s*```/.test(line)) { inFence = !inFence; return line; }
+    if (inFence) return line;
+    // Protect existing Markdown links and inline code spans before converting plain URLs.
+    const protectedParts = [];
+    let working = line.replace(/\[[^\]]*\]\([^)]*\)|`[^`]*`/g, match => {
+      const token = '\u0000' + protectedParts.length + '\u0000';
+      protectedParts.push(match); return token;
     });
-
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "discord-markdown.md";
-    a.click();
-
-    URL.revokeObjectURL(a.href);
-    setStatus("⬇️ Fichier Markdown téléchargé.", "success");
+    working = working.replace(/(https?:\/\/[^\s<>]+|www\.[^\s<>]+)/gi, match => {
+      const clean = match.replace(/[.,!?;:]+$/, '');
+      const tail = match.slice(clean.length);
+      return '[' + clean + '](' + normalizeUrl(clean) + ')' + tail;
+    });
+    working = working.replace(/\u0000(\d+)\u0000/g, (_, index) => protectedParts[Number(index)] || '');
+    return working;
+  }).join('\n');
 }
-
+function removeDuplicateLines(text) {
+  const seen = new Set();
+  return text.split('\n').filter(line => {
+    const key = line.trim();
+    if (!key) return true;
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  }).join('\n');
+}
+function correctMarkdown() {
+  let result = input.value;
+  result = fixInvertedLinks(result);
+  result = convertPlainUrls(result);
+  if (dedupe.checked) result = removeDuplicateLines(result);
+  output.value = result;
+  if (autoPreview.checked) renderPreview(result);
+  setStatus('Correction terminée. Le texte original est conservé.', 'success');
+  return result;
+}
+// Secure inline Markdown rendering. All user-provided text is escaped before markup is added.
+function renderInline(text) {
+  let safe = escapeHtml(text);
+  const stash = [];
+  const hold = html => { const marker = '\u0001' + stash.length + '\u0001'; stash.push(html); return marker; };
+  // Code spans first so other Markdown patterns cannot alter their contents.
+  safe = safe.replace(/`([^`]+)`/g, (_, code) => hold('<code>' + code + '</code>'));
+  safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/gi, (_, label, url) => {
+    let href = url;
+    if (!/^https?:\/\//i.test(href) && !/^https?:\/\//i.test(href)) return label;
+    return hold('<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>');
+  });
+  safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(/__(.+?)__/g, '<strong>$1</strong>');
+  safe = safe.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  safe = safe.replace(/_(.+?)_/g, '<em>$1</em>');
+  safe = safe.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  return safe.replace(/\u0001(\d+)\u0001/g, (_, i) => stash[Number(i)] || '');
+}
+function renderPreview(markdown) {
+  if (!markdown.trim()) {
+    preview.innerHTML = '<span style="color:var(--muted)">L\'aperçu s\'affichera ici…</span>'; return;
+  }
+  const lines = markdown.split('\n');
+  let html = '', inCode = false, codeLines = [], listType = '';
+  const closeList = () => { if (listType) { html += listType === 'ul' ? '</ul>' : '</ol>'; listType = ''; } };
+  const flushCode = () => { html += '<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>'; codeLines = []; };
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) { closeList(); if (inCode) { flushCode(); inCode = false; } else inCode = true; continue; }
+    if (inCode) { codeLines.push(line); continue; }
+    if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) { closeList(); html += '<hr>'; continue; }
+    const heading = line.match(/^\s*(#{1,6})\s+(.+)$/);
+    if (heading) { closeList(); const level=heading[1].length; html += '<h'+level+'>'+renderInline(heading[2])+'</h'+level+'>'; continue; }
+    if (/^\s*>/.test(line)) { closeList(); html += '<blockquote><p>'+renderInline(line.replace(/^\s*>\s?/,''))+'</p></blockquote>'; continue; }
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) { const desired=unordered?'ul':'ol'; if(listType!==desired){closeList(); html += desired==='ul'?'<ul>':'<ol>'; listType=desired;} html += '<li>'+renderInline((unordered||ordered)[1])+'</li>'; continue; }
+    closeList(); if (!line.trim()) continue;
+    html += '<p>'+renderInline(line)+'</p>';
+  }
+  closeList(); if(inCode) flushCode();
+  preview.innerHTML = html; // html is generated exclusively from escaped input and safe tags.
+}
+function copyOutput() {
+  if (!output.value) { setStatus('Rien à copier : corrige d’abord un texte.', 'error'); return; }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(output.value).then(() => setStatus('Résultat copié dans le presse-papiers 📋', 'success')).catch(() => fallbackCopy());
+  } else fallbackCopy();
+}
+function fallbackCopy() {
+  output.focus(); output.select();
+  try { const ok=document.execCommand('copy'); setStatus(ok?'Résultat copié dans le presse-papiers 📋':'Copie impossible : sélectionne le texte manuellement.', ok?'success':'error'); }
+  catch { setStatus('Copie impossible : sélectionne le texte manuellement.', 'error'); }
+}
+function downloadOutput() {
+  if (!output.value) { setStatus('Rien à télécharger : corrige d’abord un texte.', 'error'); return; }
+  const blob = new Blob([output.value], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='markdown-corrige.md'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  setStatus('Fichier Markdown téléchargé ⬇️', 'success');
+}
 function clearAll() {
-    input.value = "";
-    output.value = "";
-    preview.innerHTML = '<span style="color:#727d90">Le rendu apparaîtra ici...</span>';
-    setStatus("");
+  input.value=''; output.value=''; renderPreview(''); setStatus('Zones réinitialisées.', ''); input.focus();
 }
-
-function setStatus(message, type = "") {
-    statusBox.textContent = message;
-    statusBox.className = "status " + type;
-}
-
-// Aperçu automatique
-input.addEventListener("input", () => {
-    if (document.getElementById("autoPreview").checked) {
-        renderPreview(input.value);
-    }
-});
+document.getElementById('fixBtn').addEventListener('click', correctMarkdown);
+document.getElementById('copyBtn').addEventListener('click', copyOutput);
+document.getElementById('downloadBtn').addEventListener('click', downloadOutput);
+document.getElementById('clearBtn').addEventListener('click', clearAll);
+input.addEventListener('input', () => { if (autoPreview.checked) renderPreview(input.value); });
+output.addEventListener('input', () => { if (autoPreview.checked) renderPreview(output.value); });
+autoPreview.addEventListener('change', () => { if (autoPreview.checked) renderPreview(output.value || input.value); });
 </script>
-
 </body>
 </html>
